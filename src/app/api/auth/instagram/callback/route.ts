@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
         token_expires_at: new Date(Date.now() + expires_in * 1000).toISOString(),
         platform_user_id: igAccountId,
         platform_username: username,
-        scopes: ['instagram_basic', 'instagram_content_publish', 'instagram_manage_comments'],
+        scopes: ['instagram_basic', 'instagram_manage_comments'],
         is_active: true,
         last_synced_at: new Date().toISOString(),
       }, { onConflict: 'brand_id,platform' });

@@ -331,15 +331,30 @@ uniform float uVignette;
 uniform float uScrimDir;
 uniform float uScrimAmt;
 uniform float uSeed;
+uniform vec2  uMouse;
+uniform float uHover;
 
 vec3 aces(vec3 x) {
   return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
 }
 
 void main() {
-  vec3 scene = texture2D(uScene, vUv).rgb;
+  vec2 uv = vUv;
+  if (uHover > 0.001) {
+    vec2 dMouse = uv - uMouse;
+    dMouse.x *= uRes.x / uRes.y;
+    float dist = length(dMouse);
+    float lensR = 0.25;
+    if (dist < lensR) {
+      float strength = 1.0 - (dist / lensR);
+      strength = pow(strength, 2.0);
+      uv -= (vUv - uMouse) * strength * 0.12 * uHover;
+    }
+  }
+
+  vec3 scene = texture2D(uScene, uv).rgb;
   if (uDecode > 0.5) scene = scene / max(vec3(0.002), 1.0 - scene);
-  vec3 bloom = texture2D(uBloom, vUv).rgb / uPack;
+  vec3 bloom = texture2D(uBloom, uv).rgb / uPack;
   vec3 c = scene + bloom * uGlow;
   c = aces(c * uExposure);
   c = pow(max(c, 0.0), vec3(0.4545));
@@ -618,6 +633,20 @@ export function BlackHoleHeroSection({
       [0.625, 0.778], [0.375, 0.222], [0.875, 0.556], [0.0625, 0.889],
     ];
 
+    let mouseX = 0.5, mouseY = 0.5;
+    let targetHover = 0, currentHover = 0;
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = host!.getBoundingClientRect();
+      mouseX = (e.clientX - rect.left) / rect.width;
+      mouseY = 1.0 - (e.clientY - rect.top) / rect.height;
+    };
+    const onPointerEnter = () => targetHover = 1;
+    const onPointerLeave = () => targetHover = 0;
+    host!.addEventListener("pointermove", onPointerMove as EventListener);
+    host!.addEventListener("pointerenter", onPointerEnter);
+    host!.addEventListener("pointerleave", onPointerLeave);
+
     function render(t: number) {
       if (!sceneProg || !blendProg || !brightProg || !blurProg || !compProg) return;
       if (!scene || !histA || !histB || !bloomA || !bloomB) return;
@@ -716,6 +745,8 @@ export function BlackHoleHeroSection({
         C.scrim === "top" ? 3 : C.scrim === "bottom" ? 4 : 0);
       gl!.uniform1f(compProg.u.uScrimAmt!, Math.max(0, Math.min(1, C.scrimStrength)));
       gl!.uniform1f(compProg.u.uSeed!, (t * 60) % 1000);
+      gl!.uniform2f(compProg.u.uMouse!, mouseX, mouseY);
+      gl!.uniform1f(compProg.u.uHover!, currentHover);
       draw();
     }
 
@@ -730,6 +761,10 @@ export function BlackHoleHeroSection({
       const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0;
       lastFrame = now;
       if (!props.current.paused && !reduced) clock += dt;
+      
+      const hoverDt = dt === 0 ? 0.016 : dt;
+      currentHover += (targetHover - currentHover) * (hoverDt * 10.0);
+      
       render(clock);
     }
 
@@ -770,7 +805,11 @@ export function BlackHoleHeroSection({
 
     return () => {
       running = false; cancelAnimationFrame(raf);
-      ro.disconnect(); io.disconnect();
+      ro.disconnect();
+      io.disconnect();
+      host!.removeEventListener("pointermove", onPointerMove as EventListener);
+      host!.removeEventListener("pointerenter", onPointerEnter);
+      host!.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);

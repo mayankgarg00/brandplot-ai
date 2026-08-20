@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
-import { Bell, Sparkles, Zap } from 'lucide-react';
+import { Bell, Sparkles, Zap, Menu } from 'lucide-react';
 import { DemoTourButton } from '@/components/demo/DemoTour';
 import Link from 'next/link';
 
@@ -9,13 +9,21 @@ interface TopbarProps {
   title?: string;
   description?: string;
   actions?: ReactNode;
+  onMenuClick?: () => void;
 }
 
-export function Topbar({ title, description, actions }: TopbarProps) {
+export function Topbar({ title, description, actions, onMenuClick }: TopbarProps) {
   return (
     <header className="topbar">
       {/* ── Left: breadcrumb + title ────────────────────────── */}
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 12 }}>
+        <button 
+          className="mobile-menu-btn" 
+          onClick={onMenuClick}
+          style={{ background: 'none', border: 'none', color: 'var(--text-1)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Menu size={20} />
+        </button>
         {title && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <h1 className="topbar-title">{title}</h1>

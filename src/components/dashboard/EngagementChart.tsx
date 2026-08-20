@@ -72,17 +72,21 @@ export function EngagementChart() {
         <AreaChart data={data} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
           <defs>
             <linearGradient id="gradReach" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--brand-500)" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="var(--brand-500)" stopOpacity={0} />
+              <stop offset="5%" stopColor="var(--brand-500)" stopOpacity={0.5} />
+              <stop offset="95%" stopColor="var(--brand-500)" stopOpacity={0.0} />
             </linearGradient>
             <linearGradient id="gradLikes" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--accent-pink)" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="var(--accent-pink)" stopOpacity={0} />
+              <stop offset="5%" stopColor="var(--accent-pink)" stopOpacity={0.5} />
+              <stop offset="95%" stopColor="var(--accent-pink)" stopOpacity={0.0} />
             </linearGradient>
             <linearGradient id="gradSaves" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--accent-cyan)" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="var(--accent-cyan)" stopOpacity={0} />
+              <stop offset="5%" stopColor="var(--accent-cyan)" stopOpacity={0.5} />
+              <stop offset="95%" stopColor="var(--accent-cyan)" stopOpacity={0.0} />
             </linearGradient>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
           </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
           <XAxis
@@ -101,9 +105,9 @@ export function EngagementChart() {
             dx={-10}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'var(--border-strong)', strokeWidth: 1, strokeDasharray: '4 4' }} />
-          <Area type="monotone" dataKey="Reach" stroke="var(--brand-500)" strokeWidth={2} fill="url(#gradReach)" dot={false} activeDot={{ r: 4, fill: 'var(--brand-500)' }} />
-          <Area type="monotone" dataKey="Likes" stroke="var(--accent-pink)" strokeWidth={2} fill="url(#gradLikes)" dot={false} activeDot={{ r: 4, fill: 'var(--accent-pink)' }} />
-          <Area type="monotone" dataKey="Saves" stroke="var(--accent-cyan)" strokeWidth={2} fill="url(#gradSaves)" dot={false} activeDot={{ r: 4, fill: 'var(--accent-cyan)' }} />
+          <Area type="monotone" dataKey="Reach" stroke="var(--brand-500)" strokeWidth={2.5} fill="url(#gradReach)" dot={false} activeDot={{ r: 5, fill: 'var(--brand-500)', strokeWidth: 0, style: { filter: 'url(#glow)' } }} style={{ filter: 'url(#glow)' }} />
+          <Area type="monotone" dataKey="Likes" stroke="var(--accent-pink)" strokeWidth={2.5} fill="url(#gradLikes)" dot={false} activeDot={{ r: 5, fill: 'var(--accent-pink)', strokeWidth: 0, style: { filter: 'url(#glow)' } }} style={{ filter: 'url(#glow)' }} />
+          <Area type="monotone" dataKey="Saves" stroke="var(--accent-cyan)" strokeWidth={2.5} fill="url(#gradSaves)" dot={false} activeDot={{ r: 5, fill: 'var(--accent-cyan)', strokeWidth: 0, style: { filter: 'url(#glow)' } }} style={{ filter: 'url(#glow)' }} />
         </AreaChart>
       </ResponsiveContainer>
     </div>

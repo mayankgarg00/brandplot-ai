@@ -26,13 +26,13 @@ export async function GET(req: NextRequest) {
     if (!tokenRes.ok) throw new Error(await tokenRes.text());
     const { access_token, expires_in } = await tokenRes.json() as { access_token: string; expires_in: number };
 
-    // Get profile info
-    const profileRes = await fetch('https://api.linkedin.com/v2/me?projection=(id,localizedFirstName,localizedLastName)', {
+    // Get profile info using OpenID endpoint
+    const profileRes = await fetch('https://api.linkedin.com/v2/userinfo', {
       headers: { Authorization: `Bearer ${access_token}` },
     });
-    const profile = await profileRes.json() as { id: string; localizedFirstName: string; localizedLastName: string };
-    const personUrn = `urn:li:person:${profile.id}`;
-    const username = `${profile.localizedFirstName} ${profile.localizedLastName}`;
+    const profile = await profileRes.json() as { sub: string; given_name: string; family_name: string };
+    const personUrn = `urn:li:person:${profile.sub}`;
+    const username = `${profile.given_name} ${profile.family_name}`;
 
     const sb = getSupabaseAdminClient();
     if (sb && brandId) {

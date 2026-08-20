@@ -18,7 +18,7 @@ export async function GET() {
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
-    scope: 'instagram_basic,instagram_content_publish,instagram_manage_comments,instagram_manage_insights,pages_show_list,pages_read_engagement',
+    scope: 'instagram_basic,instagram_manage_comments,pages_show_list,pages_read_engagement',
     response_type: 'code',
   });
 

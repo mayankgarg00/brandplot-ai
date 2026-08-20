@@ -20,6 +20,7 @@ export function formatDate(dateStr: string): string {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'UTC'
   });
 }
 
@@ -28,6 +29,7 @@ export function formatTime(dateStr: string): string {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
+    timeZone: 'UTC'
   });
 }
 

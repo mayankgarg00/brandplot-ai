@@ -20,13 +20,18 @@ const navItems = [
   { label: 'Learning',        href: '/learning',    icon: TrendingUp },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
 
   return (
-    <aside className="sidebar">
+    <aside className={cn("sidebar", isOpen && "open")}>
       {/* ── Logo ──────────────────────────────────────────────── */}
-      <Link href="/dashboard" style={{ textDecoration: 'none' }}>
+      <Link href="/dashboard" style={{ textDecoration: 'none' }} onClick={onClose}>
         <div className="sidebar-logo">
           <div className="sidebar-logo-icon">
             <Sparkles size={15} color="white" />
@@ -69,7 +74,7 @@ export function Sidebar() {
           const Icon = item.icon;
           const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
           return (
-            <Link key={item.href} href={item.href} className={cn('sidebar-item', isActive && 'active')}>
+            <Link key={item.href} href={item.href} onClick={onClose} className={cn('sidebar-item', isActive && 'active')}>
               <Icon size={15} className="sidebar-icon" style={{ opacity: isActive ? 1 : 0.55 }} />
               <span style={{ flex: 1, fontSize: 13.5 }}>{item.label}</span>
               {item.badge && (
@@ -90,12 +95,12 @@ export function Sidebar() {
 
       {/* ── Bottom ───────────────────────────────────────────── */}
       <div className="sidebar-bottom">
-        <Link href="/demo" className="sidebar-watch-demo">
+        <Link href="/demo" onClick={onClose} className="sidebar-watch-demo">
           <Play size={13} style={{ fill: 'currentColor', flexShrink: 0 }} />
           <span style={{ flex: 1 }}>Watch Demo</span>
           <span style={{ fontSize: 9, fontWeight: 800, padding: '1px 5px', borderRadius: 999, background: 'rgba(99,102,241,0.3)', letterSpacing: '0.06em', color: 'var(--brand-400)' }}>NEW</span>
         </Link>
-        <Link href="/settings" className={cn('sidebar-item', pathname === '/settings' && 'active')}>
+        <Link href="/settings" onClick={onClose} className={cn('sidebar-item', pathname === '/settings' && 'active')}>
           <Settings size={15} className="sidebar-icon" style={{ opacity: pathname === '/settings' ? 1 : 0.5 }} />
           <span style={{ fontSize: 13.5 }}>Settings</span>
         </Link>

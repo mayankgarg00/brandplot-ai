@@ -37,12 +37,16 @@ export function MetricsGrid() {
               }}>
                 <Icon size={14} style={{ color: metric.color }} />
               </div>
-              <span className={cn('badge', isPositive ? 'badge-success' : 'badge-error')} style={{ fontSize: 10 }}>
+              <span className={cn('badge', isPositive ? 'badge-success' : 'badge-error')} 
+                    style={{ 
+                      fontSize: 10,
+                      boxShadow: isPositive ? '0 0 12px rgba(16, 185, 129, 0.25)' : 'none'
+                    }}>
                 <TrendIcon size={10} />
                 {Math.abs(metric.change).toFixed(1)}%
               </span>
             </div>
-            <div className="stat-value">{metric.value}</div>
+            <div className="metric-value">{metric.value}</div>
             <div className="stat-label">{metric.label}</div>
           </div>
         );
